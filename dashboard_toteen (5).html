@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة متابعة التوطين — Cultural Assets Group</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal',sans-serif;background:#EEF2F7;color:#1E293B;direction:rtl}
+
+.hdr{background:linear-gradient(135deg,#0B1D35,#1B4FD8 60%,#0891B2);padding:26px 40px;display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:1.6rem;font-weight:900;color:#fff}
+.hdr p{font-size:.82rem;color:rgba(255,255,255,.55);margin-top:3px}
+.hdr-dt{font-size:.76rem;color:rgba(255,255,255,.35)}
+
+.wrap{max-width:1300px;margin:0 auto;padding:22px 28px}
+
+.sec-lbl{font-size:.75rem;font-weight:800;color:#64748B;letter-spacing:.7px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.sec-lbl::before{content:'';width:3px;height:13px;background:#1B4FD8;border-radius:2px}
+
+/* SUMMARY TABLE */
+.stbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px}
+.stbl thead th{background:#0B1D35;color:rgba(255,255,255,.88);font-size:.76rem;font-weight:700;padding:10px 13px;text-align:center;white-space:nowrap}
+.stbl tbody tr:nth-child(even){background:#F8FAFC}
+.stbl tbody tr:hover{background:#EFF6FF}
+.stbl td{padding:9px 13px;font-size:.82rem;border-bottom:1px solid #F1F5F9;text-align:center;vertical-align:middle}
+.stbl td:first-child{text-align:right;font-weight:800;color:#0B1D35}
+.stbl tbody tr:last-child td{border-bottom:none}
+
+.pp{display:inline-block;padding:3px 9px;border-radius:7px;font-weight:700;font-size:.82rem}
+.phi{background:#D1FAE5;color:#065F46}.pmd{background:#FEF3C7;color:#92400E}.plo{background:#FEE2E2;color:#991B1B}
+
+.bdg{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.bpl{background:#607D8B;color:#fff}.bgr{background:#059669;color:#fff}.bor{background:#D97706;color:#fff}.bre{background:#DC2626;color:#fff}.bgy{background:#94A3B8;color:#fff}
+
+/* SUMMARY CHARTS */
+.sum-ch{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;margin-bottom:26px}
+.ch-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:16px 18px}
+.ch-card h3{font-size:.8rem;font-weight:700;color:#475569;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid #F1F5F9}
+
+/* COMPANY BLOCK */
+.co{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.08);overflow:hidden;margin-bottom:18px}
+
+.co-hdr{background:linear-gradient(135deg,#0B1D35,#1B4FD8);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.co-hdr h2{font-size:1.15rem;font-weight:900;color:#fff}
+.co-hdr .sub{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px}
+.npill{padding:4px 14px;border-radius:20px;font-size:.76rem;font-weight:800;border:1.5px solid rgba(255,255,255,.25)}
+
+/* KPI + MINI-CHARTS — one tight row */
+.co-top{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #F1F5F9;align-items:stretch}
+.kpis{display:grid;grid-template-columns:repeat(7,1fr)}
+.kpi{padding:10px 8px;text-align:center;border-left:1px solid #F1F5F9;position:relative}
+.kpi:last-child{border-left:none}
+.kl{font-size:.62rem;color:#94A3B8;font-weight:600;line-height:1.3;margin-bottom:4px}
+.kv{font-size:1.2rem;font-weight:900;color:#0B1D35;line-height:1}
+.kv.g{color:#059669}.kv.r{color:#DC2626}.kv.o{color:#D97706}
+.kbot{position:absolute;bottom:0;left:0;right:0;height:2px}
+
+.mini-chs{display:flex;border-right:1px solid #F1F5F9}
+.mch{width:108px;padding:8px;text-align:center;border-left:1px solid #F1F5F9;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mch:first-child{border-left:none}
+.mch h5{font-size:.62rem;color:#94A3B8;font-weight:600;margin-bottom:4px}
+
+/* JOB TABLE */
+.jw{padding:12px 16px 14px}
+.jlbl{font-size:.68rem;font-weight:700;color:#94A3B8;letter-spacing:.5px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.jlbl::before{content:'';width:3px;height:11px;background:#1B4FD8;border-radius:1px}
+.jtbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.76rem}
+.jtbl th{background:#F8FAFC;color:#64748B;font-weight:700;font-size:.68rem;padding:6px 10px;text-align:center;border-bottom:2px solid #E2E8F0}
+.jtbl th:first-child{text-align:right}
+.jtbl td{padding:7px 10px;border-bottom:1px solid #F8FAFC;vertical-align:middle;text-align:center}
+.jtbl td:first-child{text-align:right;font-weight:500}
+.jtbl tr:last-child td{border-bottom:none}
+.jtbl tr:hover td{background:#FAFBFF}
+.cy{background:#D1FAE5;color:#065F46;padding:2px 7px;border-radius:9px;font-size:.68rem;font-weight:700;display:inline-block}
+.cn{background:#FEE2E2;color:#991B1B;padding:2px 7px;border-radius:9px;font-size:.68rem;font-weight:700;display:inline-block}
+
+/* INLINE PROGRESS BAR */
+.bw{display:flex;align-items:center;gap:5px;direction:rtl;min-width:150px}
+.bv{font-size:.78rem;font-weight:800;min-width:36px;text-align:right}
+.bt{flex:1;height:6px;background:#F1F5F9;border-radius:3px;position:relative;overflow:visible;min-width:55px}
+.bf{position:absolute;right:0;top:0;height:100%;border-radius:3px}
+.btg{position:absolute;top:-4px;height:14px;border-right:2px dashed #CBD5E1}
+.br{font-size:.66rem;color:#94A3B8;min-width:26px}
+
+/* ACTIVITY FOOTER */
+.afr{display:grid;grid-template-columns:2fr repeat(4,1fr);background:#FAFBFF;border-top:1px solid #F1F5F9}
+.ac{padding:9px 13px;border-left:1px solid #F1F5F9;text-align:center}
+.ac:first-child{text-align:right;border-left:none}
+.al{font-size:.63rem;color:#94A3B8;font-weight:600;margin-bottom:2px}
+.av{font-size:.8rem;font-weight:700;color:#1E293B}
+.av.d{color:#DC2626}.av.s{color:#059669}
+
+.co-line{height:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><h1>لوحة متابعة التوطين</h1><p>Cultural Assets Group — تقرير السعودة 2026</p></div>
+  <div class="hdr-dt">📅 2026</div>
+</div>
+
+<div class="wrap">
+  <div class="sec-lbl">ملخص مقارن — جميع الشركات</div>
+  <table class="stbl">
+    <thead><tr>
+      <th>الشركة</th><th>النطاق</th><th>إجمالي الموظفين</th>
+      <th>السعوديون</th><th>المقيمون</th>
+      <th>نسبة السعودة</th><th>في النظام</th>
+      <th>أرصدة الاستقطاب</th><th>المهن غير المرتبطة</th>
+    </tr></thead>
+    <tbody id="sb"></tbody>
+  </table>
+
+  <div class="sum-ch">
+    <div class="ch-card"><h3>📊 مقارنة نسب السعودة — الفعلي مقابل الهدف 60%</h3><canvas id="sBar" height="95"></canvas></div>
+    <div class="ch-card"><h3>🧩 توزيع الموظفين بين الشركات</h3><canvas id="sDnt" height="185"></canvas></div>
+  </div>
+
+  <div class="sec-lbl">تفاصيل كل شركة</div>
+  <div id="cos"></div>
+</div>
+
+<script>
+const D={"Backyard":{"jg":[{"name":"المهن الهندسية","req":0.3,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف هندسة الاتصالات وتقنية المعلومات","req":0.25,"curr":0.4286,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"وظائف تطوير التطبيقات والبرمجة والتحليل","req":0.25,"curr":0.4286,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"وظائف الدعم الفني والوظائف الفنية للاتصالات","req":0.25,"curr":0.5,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"المهن المحاسبية","req":0.5,"curr":0.3333,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"مهن التسويق","req":0.6,"curr":0.3,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"المهن الإدارية المساندة","req":1.0,"curr":0.5,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن إدارة المشاريع","req":0.4,"curr":0.6154,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"المهن الفنية الهندسية","req":0.3,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"}],"saud":{"saudi_quwwa":53,"saudi_nitaqat":43,"residents":40,"total_emp":93,"pct_total":0.5699,"pct_system":0.5325,"nitaq_band":"أخصر متوسط","total_credits":4},"act":{"eco_activity":"خدمات الاعمال","eco_sub":"تنظيم وإدارة المعارض والمؤتمرات","total_jobs":94,"related_jobs":80,"unrelated_jobs":14,"pct_unrelated":0.1489}},
+"Knowliom":{"jg":[{"name":"المهن الهندسية","req":0.3,"curr":0.5,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف هندسة الاتصالات وتقنية المعلومات","req":0.25,"curr":0.4286,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"وظائف تطوير التطبيقات والبرمجة والتحليل","req":0.25,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف الدعم الفني والوظائف الفنية للاتصالات","req":0.25,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"المهن المحاسبية","req":0.5,"curr":0.6667,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"مهن التسويق","req":0.6,"curr":0.3,"commit":"غير ملتزم بالتوطين","decision":"ينطبق القرار"},{"name":"المهن القانونية","req":0.7,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن إدارة المشاريع","req":0.4,"curr":0.6667,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن المبيعات","req":0.6,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"ينطبق القرار"}],"saud":{"saudi_quwwa":71,"saudi_nitaqat":59,"residents":28,"total_emp":99,"pct_total":0.7172,"pct_system":0.68,"nitaq_band":"بلاتيني","total_credits":33},"act":{"eco_activity":"حلول الاتصالات","eco_sub":"استشارات في مجال الفضاء","total_jobs":95,"related_jobs":76,"unrelated_jobs":19,"pct_unrelated":0.2}},
+"SIGN":{"jg":[{"name":"المهن الهندسية","req":0.3,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف تطوير التطبيقات والبرمجة والتحليل","req":0.25,"curr":0.6667,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف الدعم الفني والوظائف الفنية للاتصالات","req":0.25,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"المهن المحاسبية","req":0.5,"curr":0.5,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن التسويق","req":0.6,"curr":0.8333,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"المهن الإدارية المساندة","req":1.0,"curr":0.0,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن إدارة المشاريع","req":0.4,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"المهن الفنية الهندسية","req":0.3,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"}],"saud":{"saudi_quwwa":57,"saudi_nitaqat":50,"residents":16,"total_emp":73,"pct_total":0.7808,"pct_system":0.7681,"nitaq_band":"بلاتيني","total_credits":38},"act":{"eco_activity":"خدمات الاعمال","eco_sub":"تقديم خدمات تسويقية نيابةً عن الغير","total_jobs":59,"related_jobs":47,"unrelated_jobs":12,"pct_unrelated":0.2034}},
+"Haal":{"jg":[{"name":"مهن التسويق","req":0.6,"curr":0.25,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"}],"saud":{"saudi_quwwa":7,"saudi_nitaqat":6,"residents":6,"total_emp":13,"pct_total":0.5385,"pct_system":0.5,"nitaq_band":"بلاتيني","total_credits":6},"act":{"eco_activity":"البيع بالجملة والتجزئة","eco_sub":"البيع بالتجزئة للكتب والمجلات والصحف","total_jobs":13,"related_jobs":13,"unrelated_jobs":0,"pct_unrelated":0.0}},
+"Beyond":{"jg":[{"name":"المهن الهندسية","req":0.3,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف هندسة الاتصالات وتقنية المعلومات","req":0.25,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"وظائف تطوير التطبيقات والبرمجة والتحليل","req":0.25,"curr":0.5,"commit":"ملتزمة بالتوطين","decision":"لا ينطبق القرار"},{"name":"المهن المحاسبية","req":0.5,"curr":0.0,"commit":"غير ملتزم بالتوطين","decision":"لا ينطبق القرار"},{"name":"المهن الإدارية المساندة","req":1.0,"curr":1.0,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"},{"name":"مهن إدارة المشاريع","req":0.4,"curr":0.7778,"commit":"ملتزمة بالتوطين","decision":"ينطبق القرار"}],"saud":{"saudi_quwwa":16,"saudi_nitaqat":16,"residents":9,"total_emp":25,"pct_total":0.64,"pct_system":0.6598,"nitaq_band":"بلاتيني","total_credits":10},"act":{"eco_activity":"حلول الاتصالات","eco_sub":"تقديم خدمات التصديق الرقمي","total_jobs":25,"related_jobs":22,"unrelated_jobs":3,"pct_unrelated":0.12}},
+"KMS":{"jg":[{"name":"المهن الهندسية","req":0.3,"curr":0,"commit":"","decision":""},{"name":"وظائف هندسة الاتصالات وتقنية المعلومات","req":0.25,"curr":0,"commit":"","decision":""},{"name":"وظائف تطوير التطبيقات والبرمجة والتحليل","req":0.25,"curr":0,"commit":"","decision":""},{"name":"المهن المحاسبية","req":0.5,"curr":0,"commit":"","decision":""},{"name":"مهن التسويق","req":0.6,"curr":0,"commit":"","decision":""},{"name":"المهن الإدارية المساندة","req":1.0,"curr":0,"commit":"","decision":""},{"name":"مهن إدارة المشاريع","req":0.4,"curr":0,"commit":"","decision":""},{"name":"المهن الفنية الهندسية","req":0.3,"curr":0,"commit":"","decision":""}],"saud":{"saudi_quwwa":2,"saudi_nitaqat":2,"residents":4,"total_emp":6,"pct_total":0.3333,"pct_system":0.3333,"nitaq_band":"أحمر","total_credits":0},"act":{"eco_activity":"خدمات الاعمال","eco_sub":"الكتب المسموعة","total_jobs":0,"related_jobs":0,"unrelated_jobs":0,"pct_unrelated":0}},
+"The Stage":{"jg":[],"saud":{"saudi_quwwa":0,"saudi_nitaqat":0,"residents":0,"total_emp":0,"pct_total":0,"pct_system":0,"nitaq_band":"","total_credits":0},"act":{"eco_activity":"—","eco_sub":"—","total_jobs":0,"related_jobs":0,"unrelated_jobs":0,"pct_unrelated":0}}};
+
+const COS=['Backyard','Knowliom','SIGN','Haal','Beyond','KMS','The Stage'];
+const PAL=['#1B4FD8','#059669','#0891B2','#D97706','#5B21B6','#DC2626','#BE185D'];
+Chart.defaults.font.family="'Tajawal',sans-serif";
+
+const p=v=>(v*100).toFixed(1)+'%';
+const n=v=>v===0?'—':Math.round(v).toLocaleString('ar-SA');
+const pc=v=>v>=0.6?'phi':v>=0.4?'pmd':'plo';
+const vc=v=>v>=0.6?'g':v>=0.4?'o':'r';
+const gc_=v=>v>=0.6?'#059669':v>=0.4?'#D97706':'#DC2626';
+const nb=(b)=>{
+  if(!b)return['#94A3B8','#fff'];
+  if(b.includes('بلاتيني'))return['#607D8B','#fff'];
+  if(b.includes('أخصر')||b.includes('أخضر'))return['#059669','#fff'];
+  if(b.includes('أصفر'))return['#D97706','#fff'];
+  if(b.includes('أحمر'))return['#DC2626','#fff'];
+  return['#94A3B8','#fff'];
+};
+const bdg=b=>{
+  if(!b)return'<span class="bdg bgy">—</span>';
+  const cl=b.includes('بلاتيني')?'bpl':b.includes('أخصر')||b.includes('أخضر')?'bgr':b.includes('أصفر')?'bor':b.includes('أحمر')?'bre':'bgy';
+  return`<span class="bdg ${cl}">${b}</span>`;
+};
+
+/* SUMMARY TABLE */
+document.getElementById('sb').innerHTML=COS.map(c=>{
+  const s=D[c].saud,a=D[c].act,ud=a.pct_unrelated>0.30;
+  return`<tr>
+    <td>${c}</td><td>${bdg(s.nitaq_band)}</td>
+    <td style="font-weight:700">${n(s.total_emp)}</td>
+    <td>${n(s.saudi_quwwa)}</td><td>${n(s.residents)}</td>
+    <td><span class="pp ${pc(s.pct_total)}">${p(s.pct_total)}</span></td>
+    <td><span class="pp ${pc(s.pct_system)}">${p(s.pct_system)}</span></td>
+    <td>${n(s.total_credits)}</td>
+    <td><span class="pp ${ud?'plo':a.pct_unrelated>0.15?'pmd':'phi'}">${p(a.pct_unrelated)}</span></td>
+  </tr>`;
+}).join('');
+
+/* SUMMARY BAR */
+new Chart(document.getElementById('sBar'),{type:'bar',data:{labels:COS,datasets:[
+  {label:'نسبة السعودة الفعلية',data:COS.map(c=>+(D[c].saud.pct_total*100).toFixed(1)),backgroundColor:PAL,borderRadius:6,borderSkipped:false},
+  {label:'الهدف 60%',data:COS.map(_=>60),type:'line',borderColor:'#DC2626',borderWidth:2,borderDash:[5,3],pointRadius:0,fill:false}
+]},options:{responsive:true,maintainAspectRatio:true,
+  plugins:{legend:{display:true,position:'top',rtl:true,labels:{font:{size:10},boxWidth:12}},
+           tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+'%'}}},
+  scales:{y:{beginAtZero:true,max:110,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#F8FAFC'}},
+          x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+/* SUMMARY DONUT */
+const alive=COS.filter(c=>D[c].saud.total_emp>0);
+new Chart(document.getElementById('sDnt'),{type:'doughnut',data:{
+  labels:alive,datasets:[{data:alive.map(c=>D[c].saud.total_emp),
+  backgroundColor:alive.map(c=>PAL[COS.indexOf(c)]),borderWidth:3,borderColor:'#fff',hoverOffset:5}]
+},options:{responsive:true,maintainAspectRatio:true,cutout:'62%',
+  plugins:{legend:{position:'bottom',rtl:true,labels:{font:{size:10},padding:8,boxWidth:11}},
+           tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} موظف`}}}}});
+
+/* COMPANY BLOCKS */
+const cos=document.getElementById('cos');
+COS.forEach((comp,ci)=>{
+  const d=D[comp],s=d.saud,a=d.act,jg=d.jg,col=PAL[ci];
+  const [nc,nf]=nb(s.nitaq_band);
+  const gv=+(s.pct_total*100).toFixed(1),gc=gc_(s.pct_total);
+  const rel=a.related_jobs,unrel=a.unrelated_jobs,ud=a.pct_unrelated>0.30;
+  const gid=`g${ci}`,did=`d${ci}`;
+
+  const rows=jg.map(j=>{
+    const rn=typeof j.req==='number',rp=rn?j.req*100:0,cp=j.curr*100;
+    const abv=rn&&j.curr>=j.req,fc=abv?'#059669':'#DC2626';
+    const hc=j.commit&&j.commit.length>0;
+    const bar=rn?`<div class="bw">
+      <span class="bv" style="color:${fc}">${p(j.curr)}</span>
+      <div class="bt">
+        <div class="bf" style="width:${Math.min(cp,100)}%;background:${fc}"></div>
+        <div class="btg" style="right:${Math.max(0,100-Math.min(rp,100))}%"></div>
+      </div>
+      <span class="br">${p(j.req)}</span>
+    </div>`:'<span style="color:#94A3B8;font-size:.7rem">—</span>';
+    return`<tr>
+      <td>${j.name}</td><td>${bar}</td>
+      <td>${hc?(j.commit.includes('غير')?'<span class="cn">غير ملتزم</span>':'<span class="cy">ملتزمة</span>'):'<span style="color:#94A3B8">—</span>'}</td>
+      <td style="font-size:.69rem;color:#64748B">${j.decision||'—'}</td>
+    </tr>`;
+  }).join('');
+
+  const el=document.createElement('div');
+  el.className='co';
+  el.innerHTML=`
+    <div class="co-hdr">
+      <div><h2>${comp}</h2><div class="sub">${a.eco_activity||'—'} • ${(a.eco_sub||'').substring(0,52)}</div></div>
+      <div class="npill" style="background:${nc};color:${nf}">${s.nitaq_band||'—'}</div>
+    </div>
+    <div class="co-top">
+      <div class="kpis">
+        ${[['إجمالي الموظفين',n(s.total_emp),'',col],['السعوديون (قوى)',n(s.saudi_quwwa),'','#059669'],
+           ['السعوديون (نطاقات)',n(s.saudi_nitaqat),'','#10B981'],['المقيمون',n(s.residents),'','#0891B2'],
+           ['نسبة السعودة',p(s.pct_total),vc(s.pct_total),gc_(s.pct_total)],
+           ['في النظام',p(s.pct_system),vc(s.pct_system),gc_(s.pct_system)],
+           ['أرصدة الاستقطاب',n(s.total_credits),'','#5B21B6']
+        ].map(([l,v,cl,bc])=>`<div class="kpi"><div class="kl">${l}</div><div class="kv ${cl}">${v}</div><div class="kbot" style="background:${bc}"></div></div>`).join('')}
+      </div>
+      <div class="mini-chs">
+        <div class="mch"><h5>مقياس السعودة</h5><canvas id="${gid}" width="100" height="75"></canvas></div>
+        <div class="mch"><h5>المهن المرتبطة</h5><canvas id="${did}" width="100" height="75"></canvas></div>
+      </div>
+    </div>
+    ${jg.length>0?`<div class="jw"><div class="jlbl">التوطين التفصيلي حسب المجموعة المهنية</div>
+      <table class="jtbl"><thead><tr>
+        <th>المجموعة المهنية</th><th>الحالي ◀ المطلوب</th><th>الالتزام</th><th>القرار</th>
+      </tr></thead><tbody>${rows}</tbody></table></div>`:''}
+    <div class="afr">
+      <div class="ac"><div class="al">النشاط الاقتصادي</div><div class="av">${a.eco_activity||'—'}</div><div style="font-size:.65rem;color:#94A3B8;margin-top:1px">${(a.eco_sub||'').substring(0,55)}</div></div>
+      <div class="ac"><div class="al">إجمالي المهن</div><div class="av">${n(a.total_jobs)}</div></div>
+      <div class="ac"><div class="al">المهن المرتبطة</div><div class="av s">${n(a.related_jobs)}</div></div>
+      <div class="ac"><div class="al">غير المرتبطة</div><div class="av ${ud?'d':'s'}">${n(a.unrelated_jobs)}</div></div>
+      <div class="ac"><div class="al">نسبة غير المرتبطة (حد 30%)</div><div class="av ${ud?'d':'s'}">${p(a.pct_unrelated)}${ud?' ⚠️':''}</div></div>
+    </div>
+    <div class="co-line" style="background:${col}"></div>`;
+  cos.appendChild(el);
+
+  /* Gauge */
+  new Chart(document.getElementById(gid),{type:'doughnut',
+    data:{datasets:[{data:[gv,Math.max(0,100-gv)],backgroundColor:[gc,'#F1F5F9'],borderWidth:0,circumference:180,rotation:270}]},
+    plugins:[{id:'gt',afterDraw(ch){
+      const{ctx,chartArea:{left,right,bottom}}=ch,cx=(left+right)/2,cy=bottom-3;
+      ctx.save();ctx.textAlign='center';
+      ctx.font=`bold 13px Tajawal`;ctx.fillStyle=gc;ctx.fillText(gv+'%',cx,cy-7);
+      ctx.font=`8px Tajawal`;ctx.fillStyle='#94A3B8';ctx.fillText('السعودة',cx,cy+5);ctx.restore();
+    }}],
+    options:{responsive:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+
+  /* Donut */
+  if(rel+unrel>0){
+    new Chart(document.getElementById(did),{type:'doughnut',
+      data:{labels:['مرتبطة','غير مرتبطة'],datasets:[{data:[rel,unrel],backgroundColor:['#059669','#DC2626'],borderWidth:2,borderColor:'#fff',hoverOffset:3}]},
+      options:{responsive:false,cutout:'58%',
+        plugins:{legend:{display:true,position:'bottom',labels:{font:{size:7},boxWidth:7,padding:3}},
+                 tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}`}}}}});
+  }
+});
+</script>
+</body>
+</html>
